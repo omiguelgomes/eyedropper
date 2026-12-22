@@ -1,6 +1,8 @@
 # Eyedropper
 
-Turn a drawing or photo into a shareable colour-palette breakdown. Upload an image, get sample points suggested for you, drag and restyle them, then export a 9:16 image ready for Instagram or TikTok.
+[![CI](https://github.com/omiguelgomes/eyedropper/actions/workflows/ci.yml/badge.svg)](https://github.com/omiguelgomes/eyedropper/actions/workflows/ci.yml)
+
+Turn a drawing or photo into a shareable colour-palette breakdown. Upload an image, get sample points suggested for you, drag and restyle them, then export an image cropped to 9:16 (or another ratio), ready for Instagram or TikTok.
 
 Live: https://eyedropper-palette.vercel.app
 
@@ -10,14 +12,14 @@ Live: https://eyedropper-palette.vercel.app
 
 ## How it works
 
-You upload an image and the app suggests around a dozen sample points spread across the colours that matter. Each point reads the pixel underneath it, so the swatch and its label always match the artwork. From there you drag points around, add or remove them, and restyle the labels until the breakdown looks the way you want. The export pads the result to a 9:16 frame with a background colour picked from the image borders, so it drops straight into a story or a reel.
+You upload an image and the app suggests around a dozen sample points spread across the colours that matter. Each point reads the pixel underneath it, so the swatch and its label always match the artwork. From there you drag points around, add or remove them, and restyle the labels until the breakdown looks the way you want. The image is cropped to fill a 9:16 frame by default, so it drops straight into a story or a reel. You can pan and zoom the crop, or switch to 4:5, 1:1, 4:3, 16:9 or a custom ratio. The final JPEG is encoded in the browser.
 
 ## Suggested points
 
-There are two ways to get the initial points, and the app falls back gracefully:
+There are two ways to get points:
 
-- SLIC superpixels run in-process and are always available. The image is downscaled, segmented into colour-coherent regions, and the region centres become sample points. No API key, no external call.
-- Claude can suggest points instead when an `ANTHROPIC_API_KEY` is set. It looks at the image and picks colour-diverse regions on the subject rather than the background, with a short description for each.
+- SLIC superpixels run on the server as soon as you open an image, and are always available. The image is downscaled, segmented into colour-coherent regions, and the region centres become sample points. No API key, no external call.
+- Claude is a second option in the editor when an `ANTHROPIC_API_KEY` is set. It looks at the image and picks colour-diverse regions on the subject rather than the background, with a short description for each.
 
 The SLIC pass started life as a Python script and was ported to TypeScript so it runs on Vercel's Node runtime, where there is no `python3` to shell out to.
 
@@ -27,7 +29,7 @@ The editor is a Konva canvas. The pieces that took the most care:
 
 - Points, swatches, and labels stay anchored to the image as you pan and zoom, rather than floating in screen space.
 - Labels snap to edges, centres, and other markers as you drag them, with alignment guides that appear only while they are useful. Hold Alt while dragging to switch snapping off.
-- Connector lines are routed so they do not cross each other, and swatches always draw above the lines when they overlap.
+- Swatches along each edge are ordered to keep connector lines from crossing, and always draw above the lines when they overlap.
 
 ## Stack
 
@@ -39,17 +41,24 @@ The editor is a Konva canvas. The pieces that took the most care:
 
 ## Running locally
 
+You need Node 22 and a [Vercel Blob](https://vercel.com/docs/vercel-blob) store, because uploads go straight from the browser to Blob.
+
 ```bash
 npm install
+cp .env.example .env.local   # then fill in BLOB_READ_WRITE_TOKEN
 npm run dev
 ```
 
-Then open http://localhost:3000.
+Then open http://localhost:3000 on a desktop-sized window (1024px or wider).
 
-Claude suggestions are optional. Without a key the app still works and uses SLIC. To enable them, add to `.env.local`:
+`ANTHROPIC_API_KEY` is optional. Without it the app uses SLIC only.
 
+## Checks
+
+```bash
+npm run typecheck
+npm test -- --run
+npm run build
 ```
-ANTHROPIC_API_KEY=...
-```
 
-Uploads use Vercel Blob in production. Locally they fall back so you can develop without a Blob store.
+GitHub Actions runs the same three on every pull request and on every push to `main`.

@@ -7,8 +7,7 @@ chalk-ring border seen in the artist's examples.
 `swatch-pencil.png` is **synthesized procedurally** by the committed generator
 `../../scripts/gen_swatch_texture.py` (Story 3.6). `swatch-border.png` was
 extracted from the artist's annotated hand study
-(`~/Downloads/WhatsApp Image 2026-06-11 at 12.50.04.jpeg`, the red top-row
-swatch).
+(the red top-row swatch).
 
 Both are **256×256 RGBA, tintable** — they carry texture/shape via luminance +
 alpha, not color.
@@ -51,7 +50,7 @@ pipeline to tune the look — regenerate the asset instead** (that is what Story
 `swatch-pencil.png` is fully reproducible:
 
 ```bash
-cd eyedropper-web/scripts
+cd scripts
 .venv/bin/python3 gen_swatch_texture.py   # writes ../public/textures/swatch-pencil.png
 ```
 

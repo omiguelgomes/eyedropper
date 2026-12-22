@@ -539,7 +539,7 @@ describe("EyedropperLayer", () => {
   })
 
   it("onDragMove on swatch circle calls onSwatchDragMove with (id, x, y, disableSnap)", () => {
-    const onSwatchDragMove = vi.fn()
+    const onSwatchDragMove = vi.fn(() => ({ x: 0, y: 0 }))
     const points = [makePoint("p1", 100, 200, "#ff0000", "left", 300)]
     const { getAllByTestId } = render(
       <EyedropperLayer
@@ -559,7 +559,7 @@ describe("EyedropperLayer", () => {
   })
 
   it("passes disableSnap=true when Alt is held during a swatch drag (CAD-style)", () => {
-    const onSwatchDragMove = vi.fn()
+    const onSwatchDragMove = vi.fn(() => ({ x: 0, y: 0 }))
     const points = [makePoint("p1", 100, 200, "#ff0000", "left", 300)]
     const { getAllByTestId } = render(
       <EyedropperLayer
