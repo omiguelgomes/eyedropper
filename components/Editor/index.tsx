@@ -1196,9 +1196,11 @@ export default function EditorShell({ imageId, claudeAvailable }: EditorShellPro
     }
   }, [contextMenu])
 
+  // Wait for the image: runSuggest needs its dimensions to drop points outside
+  // the crop, and its pixels to sample colors.
   useEffect(() => {
-    runSuggest("slic")
-  }, [runSuggest])
+    if (img) runSuggest("slic")
+  }, [img, runSuggest])
 
   // Re-apply swatch layout when the FRAME dimensions change: on first load (layout
   // null → available) so points fetched before layout get placed, and on every
